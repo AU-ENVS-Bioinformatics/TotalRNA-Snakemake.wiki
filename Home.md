@@ -1,27 +1,109 @@
+# Overview of the pipeline
 
+## Trimming reads and removing adapters
 
-# Glossary
-Welcome to the TotalRNA-Snakemake wiki!
+We use [Trim-Galore](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) to trim reads and remove adapters, which combines [Cutadapt](https://cutadapt.readthedocs.io/en/stable/) and [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/).
 
-|                            	|                                                	|                	|                                                                                                                                             	|
-|----------------------------	|------------------------------------------------	|----------------	|---------------------------------------------------------------------------------------------------------------------------------------------	|
-| CREST_Results              	|                                                	| directory      	| Output of CREST from classifying by   integrating taxonomic composition from ml_rRNA_silvamod.xml and   Metarib/mapped_reads_to_contigs.tsv 	|
-| CREST_Results              	| mapped_reads_to_contigs.tsv                    	| tsv            	| Metarib/mapped_reads_to_contigs after integrating taxonomic information   using CREST                                                       	|
-| CREST_Results/             	| mapped_reads_to_contigs.tsv.edited             	| tsv            	| Abundance table mapped_reads_to_contigs after changing to greengene   taxonomy format                                                       	|
-| MetaRib/                   	| mapped_reads_to_contigs.tsv                    	| tsv            	| Abundance table obtained from aligning rrna/{{sample}}_{dir}.fq.gz files   to all.dedup.filtered.fasta                                      	|
-| MetaRib/                   	| MetaRib                                        	| directory      	| Output directory obtained by running MetaRib with   rrna/{{sample}}_{dir}.fq.gz files                                                       	|
-| MetaRib/MetaRib/Abundance/ 	| all.dedup.filtered.fasta                       	| fasta          	| Filtered reconstructed fasta after post-processing filtering obtained by   running MetaRib with rrna/{{sample}}_{dir}.fq.gz files           	|
-| ml_rRNA/                   	| ml_rRNA_silvamod.xml                           	| XML            	| Output of BLAST from align all.dedup.filtered.fasta to the database   indicated in private-config as BLAST_DATABASE (SilvaMod138PR2)        	|
-| mRNA/                      	| mapped_reads_to_contigs.tsv                    	| tsv            	| Abundance table obtained from aligning   sortmerna/not_LSU/{{sample}}_{dir}.fq.gz files to   contigs_ncrna_filtered.fasta                   	|
-| mRNA/                      	| mapped_reads_to_contigs_AbundanceFiltered.tsv  	| tsv            	| Abundance table mRNA/mapped_reads_to_contigs.tsv after filtering by   abundance                                                             	|
-| mRNA/sword/                	| SWORD_{{database}}_result.bm9                  	| bm9            	| Sword output from aligning contigs_ncrna_filtered.fasta to {database}                                                                       	|
-| mRNA/trinity/              	| contigs_ncrna_filtered_AbundanceFiltered.fasta 	| fasta          	| All sequences from contigs_ncrna_filtered.fasta which match with the ContigID column from   mapped_reads_to_contigs_AbundanceFiltered.tsv   	|
-| mRNA/           	| trinity.Trinity.fasta                                  	| fasta          	| Transcriptome assembly using sortmerna/not_LSU/{{sample}}_{dir}.fq.gz   files                                                               	|
-| mRNA/trinity/              	| contigs_ncrna_filtered.fasta                   	| fasta          	| trinity.Trinity.fasta  after filtering non-coding RNA                                                                                                	|
-| mRNA/trinity/translated/   	| contigs_ncrna_filtered.fasta                   	| fasta          	| Translated aminoacid sequences from   contigs_ncrna_filtered_AbundanceFiltered.fasta                                                        	|
-| mRNA/trinity/translated/   	| contigs_ncrna_filtered.{{index}}.fasta         	| fasta          	| Chunk number {index} from contigs_ncrna_filtered.fasta                                                                                      	|
-| quast/                     	| report.*                                       	| txt, tsv, html 	| Quast report of all.dedup.filtered.fasta                                                                                                    	|
-| rrna/                      	| {{sample}}_{{dir}}.fq.gz                       	| fq.gz          	| Aligned reads from {{sample}}_{dir}.fq.gz to SSU reference database (see   private-config)                                                  	|
-| sortmerna/LSU/             	| {{sample}}_{{dir}}.fq.gz                       	| fq.gz          	| Aligned reads from not_SSU/{{sample}}_{dir}.fq.gz to LSU reference   database (see private-config)                                          	|
-| sortmerna/not_LSU/         	| {{sample}}_{{dir}}.fq.gz                       	| fq.gz          	| Other (non aligned) reads from not_SSU/{{sample}}_{dir}.fq.gz to LSU   reference database (see private-config)                              	|
-| sortmerna/not_SSU/         	| {{sample}}_{{dir}}.fq.gz                       	| fq.gz          	| Other (non aligned) reads from {{sample}}_{dir}.fq.gz to SSU reference   database (see private-config)                                      	|
+You will find the following files: 
+- The trimmed reads: `results/trimmed/*_R{1, 2}.fq.gz`
+- The individual FastQC reports: `results/trimmed/*_R{1, 2}__trimming_report.txt`
+- The multiqc report (probably you want to check this file, as it agglomerates the individual ones): `qc/trim_galore_multiqc.html` with all data in `qc/trim_galore_multiqc_data/`
+
+### Filtering rRNA reads
+
+We use [SortMeRNA](https://bioinfo.lifl.fr/RNA/sortmerna/) to filter out rRNA reads with the [SILVA SSURef_NR99](https://www.arb-silva.de/) database.
+
+You will find the following files:
+- The rRNA reads: `results/rrna/*_{fwd, rev}.fq.gz`
+- The paired SortMeRNA log files: `results/rrna/*.log`
+- The multiqc report: `qc/sortmerna_SSU_multiqc.html` with all data in `qc/sortmerna_SSU_multiqc.html_data/`. You probably want to check this file, as it agglomerates the individual ones.
+- The unaligned reads (we'll use them later): `results/sortmerna/not_SSU/*_{fwd, rev}.fq.gz`
+
+## Reconstructing ribosomal genes
+
+We use [MetaRib](https://github.com/yxxue/MetaRib), a specific tool for reconstructing full-length ribosomal genes from meta-transcriptomics data. MetaRib is based on [EMIRGE](https://github.com/csmiller/EMIRGE). 
+
+You will find the following files:
+- The reconstructed ribosomal genes after processing: `results/all.dedup.filtered.fasta`
+- All the intermediate files and other outputs we don't need: `results/MetaRib/MetaRib`
+
+### Evaluating the reconstruction
+
+We use [Quast](http://quast.sourceforge.net/) to evaluate the reconstruction.
+
+You will find the following files:
+- The Quast report in different formats: `results/quast/report.txt`, `results/quast/report.pdf`, `results/quast/report.html`
+- The multiqc report: `qc/MetaRib_quast_multiqc.html` with all data in `qc/MetaRib_quast_multiqc.html_data/`. I don't love this report, as I prefer `results/quast/report.pdf`, but I included it for consistency. 
+
+## Estimating the abundance of the reconstructed ribosomal genes
+
+We use [BWA](http://bio-bwa.sourceforge.net/) and [Samtools](http://www.htslib.org/) to map the reads to the reconstructed ribosomal genes as a proxy for estimating their abundance. Check this [script](workflow/scripts/process_mapped_reads_contigs.py) for more details in the post-processing of the mapping.
+
+You will find the following files:
+- The BAM file with the mapping: `results/rrna/bwa/*_{fwd, rev}_sorted.bam`
+- The stats of the mapping: `results/rrna/bwa/*_{fwd, rev}_sorted.bam.idxstats`
+- The abundance table: `results/rrna/mapped_reads_to_contigs.tsv`
+
+## Taxonomic annotation of the reconstructed ribosomal genes
+
+We annotate the reconstructed ribosomal genes using [crest4](https://github.com/xapple/crest4). This tool uses the Lowest Common Ancestor (LCA) algorithm to assign taxonomy after blasting the contigs to a custom database. The database comprises a manually curated SILVA NR SSU Ref v.138 version for Bacteria, Archaea, Metazoa, and Fungi and the PR2 v4.13 for protists. 
+
+You will find the following files:
+- The blast output: `results/crest4_results/search.hits`
+- The annotated abundance table: `results/crest4_results/mapped_reads_to_contigs.tsv`
+- The annotated abundance table with the green-genes prefix: `results/crest4_results/mapped_reads_to_contigs.tsv.edited`
+
+## Filtering mRNA reads
+
+We use [SortMeRNA](https://bioinfo.lifl.fr/RNA/sortmerna/) to filter out mRNA reads with the [SILVA LSURef_NR99](https://www.arb-silva.de/) database. After filtering out the rRNA reads, we use the unaligned reads to filter out the mRNA reads. 
+
+You will find the following files:
+- The LSU reads: `results/sortmerna/LSU/*_{fwd, rev}.fq.gz`
+- The paired SortMeRNA log files: `results/sortmerna/LSU/*.log`
+- The not SSU and not LSU reads (the ones we are interested): `results/sortmerna/not_LSU/*_{fwd, rev}.fq.gz`
+- The multiqc report: `qc/sortmerna_LSU_multiqc.html` with all data in `qc/sortmerna_LSU_multiqc.html_data/`. You probably want to check this file, as it agglomerates the individual ones.
+
+### Trinity assembly
+
+We use [Trinity](https://github.com/trinityrnaseq/trinityrnaseq/wiki) to do a *de novo* assembly of the reads.
+
+You will find the following files:
+- The Trinity assembly: `results/mRNA/trinity.Trinity.fasta`
+
+### Mapping reads to the Trinity contigs
+
+We use [BWA](http://bio-bwa.sourceforge.net/) and [Samtools](http://www.htslib.org/) to map the reads to the mRNA contigs.
+
+You will find the following files:
+
+- The BAM file with the mapping: `results/mRNA/bwa/*_{fwd, rev}_sorted.bam`
+- The stats of the mapping: `results/mRNA/bwa/*_{fwd, rev}_sorted.bam.idxstats`
+- The abundance table: `results/mRNA/mapped_reads_to_contigs.tsv`
+
+### Filtering non-coding RNA
+
+We exclude non-coding RNA by using [cmsearch](http://eddylab.org/infernal/) with the [Rfam](https://rfam.xfam.org/) database. We claim that the remaining contigs of the assembly are mRNA contigs.
+
+You will find the following files:
+- The mRNA contigs from the Trinity assembly (after filtering non-coding RNA): `results/mRNA/Trinity_contigs_ncrna_filtered.fasta`
+- The research output: `results/mRNA/non_coding_rna/RFAM_cmsearch.{tbl, out}`
+
+### Filtering low-abundance contigs
+
+We filter out low-abundance contigs by using the R library [Vegan](https://cran.r-project.org/web/packages/vegan/vegan.pdf). Check the script [here](workflow/scripts/vegan_filter_abundance.R) for more details.
+
+You will find the following files:
+- The Trinity assembly (after filtering low-abundance contigs & non-coding RNA): `results/mRNA/abundance_filtered/Trinity_contigs_ncrna_filtered.fasta`
+- The abundance table (after filtering low-abundance contigs): `results/mRNA/abundance_filtered/mapped_reads_to_contigs.tsv`
+
+## Functional and taxonomic annotation of the mRNA contigs
+
+Finally, we use [Diamond](https://github.com/bbuchfink/diamond) and the [AnnoTree](https://journals.asm.org/doi/10.1128/msystems.01408-21) database to annotate the mRNA contigs.
+
+1. We assign taxonomic taxonomic annotation to the mRNA contigs by using the Lowest Common Ancestor (LCA) algorithm (of course, only when the reference protein has a taxonomic annotation).
+2. We assign functional annotation to the mRNA contigs by using the best hit of the reference protein.
+
+You will find the following files:
+- The Diamond output in tabular format: `results/mRNA/diamond/annotree.tsv`
+- The notebook with the post-processing of the Diamond output: `notebooks/annotree.ipynb`. Notice that although snakemake ran the notebook with default parameters, you should re-rerun it interactively and change the parameters to your needs.
+- The files created in the notebook are in the  `results/mRNA/diamond` directory. 
