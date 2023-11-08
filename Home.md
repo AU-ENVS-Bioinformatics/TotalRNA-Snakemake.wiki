@@ -53,7 +53,7 @@ We annotate the reconstructed ribosomal genes using [crest4](https://github.com/
 You will find the following files:
 - The blast output: `results/crest4_results/search.hits`.
 - The annotated abundance table: `results/crest4_results/mapped_reads_to_contigs.tsv`.
-- The annotated abundance table with the green-genes prefix: `results/crest4_results/mapped_reads_to_contigs.tsv.edited`.
+- An physeq object you can open in Rstudio to start analyzing you data (check readRds documentation): `results/crest4_results/physeq.Rds`. You will probably need to add you own metadata (check the merge_phyloseq documentation). 
 
 ## Filtering mRNA reads
 
