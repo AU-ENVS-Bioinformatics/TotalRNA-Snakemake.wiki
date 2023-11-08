@@ -30,9 +30,9 @@ Rules name: metarib_bwa_index, bwa_contig_rrna, sort_bwa_contig_rRNA, samtools_i
 
 ## Taxonomic annotation of the reconstructed ribosomal genes
 
-We use CREST4 for taxonomic annotation. You can specify the database in config/private_config.yaml, although CREST4 can download it automatically for you. We join the annotated contigs table with our abundance table using a custom script (workflow/scripts/add_taxa_mapped_contigs.py), and we also add green-genes prefixes, optional, with another custom script (workflow/external_scripts/crest4_taxonomy_edit.py). For more information, check the file workflow/rules/crest4.smk. You can modify the CREST4 flags in config/config.yaml.
+We use CREST4 for taxonomic annotation. You can specify the database in config/private_config.yaml, although CREST4 can download it automatically for you. We join the annotated contigs table with our abundance table using a custom script (scripts/process_crest4_phyloseq.R), add green-genes prefixes, optional, and create a basic phyloseq object. For more information, check the file workflow/rules/crest4.smk. You can modify the CREST4 flags in config/config.yaml.
 
-Rules name: CREST4, add_taxa_to_mapped_contigs, edit_taxonomy
+Rules name: CREST4, process_crest4, edit_taxonomy
 
 
 ## Filtering mRNA reads
