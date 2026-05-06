@@ -78,8 +78,8 @@ We use [BWA](http://bio-bwa.sourceforge.net/) and [Samtools](http://www.htslib.o
 
 You will find the following files:
 
-- The BAM file with the mapping: `results/mRNA/bwa/*_{fwd, rev}_sorted.bam`
-- The stats of the mapping: `results/mRNA/bwa/*_{fwd, rev}_sorted.bam.idxstats`
+- The BAM file with the mapping: `results/mRNA/bwa/*_sorted.bam`
+- The stats of the mapping: `results/mRNA/bwa/*_sorted.bam.idxstats`
 - The abundance table: `results/mRNA/mapped_reads_to_contigs.tsv`.
 
 ### Filtering non-coding RNA
