@@ -42,8 +42,8 @@ You will find the following files:
 We use [BWA](http://bio-bwa.sourceforge.net/) and [Samtools](http://www.htslib.org/) to map the reads to the reconstructed ribosomal genes as a proxy for estimating their abundance. Check this [script](workflow/scripts/process_mapped_reads_contigs.py) for more details in the post-processing of the mapping.
 
 You will find the following files:
-- The BAM file with the mapping: `results/rrna/bwa/*_{fwd, rev}_sorted.bam`
-- The stats of the mapping: `results/rrna/bwa/*_{fwd, rev}_sorted.bam.idxstats`
+- The BAM file with the mapping: `results/rrna/bwa/*_sorted.bam`
+- The stats of the mapping: `results/rrna/bwa/*_sorted.bam.idxstats`
 - The abundance table: `results/rrna/mapped_reads_to_contigs.tsv`
 
 ## Taxonomic annotation of the reconstructed ribosomal genes
