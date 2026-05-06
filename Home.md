@@ -16,8 +16,8 @@ You will find the following files:
 We use [SortMeRNA](https://bioinfo.lifl.fr/RNA/sortmerna/) to filter out rRNA reads with the [SILVA SSURef_NR99](https://www.arb-silva.de/) database.
 
 You will find the following files:
-- The rRNA reads: `results/rRNA/*_{fwd, rev}.fq.gz`
-- The paired SortMeRNA log files: `results/rRNA/*.log`.
+- The rRNA reads: `results/sortmerna/SSU/*_{fwd, rev}.fq.gz`
+- The paired SortMeRNA log files: `results/sortmerna/SSU/*.log`.
 - The multiqc report: `results/qc/sortmerna_SSU_multiqc.html` with all data in `results/qc/sortmerna_SSU_multiqc.html_data/`. You should check this file, as it agglomerates the individual ones.
 - The unaligned reads (we'll use them later): `results/sortmerna/not_SSU/*_{fwd, rev}.fq.gz`
 
