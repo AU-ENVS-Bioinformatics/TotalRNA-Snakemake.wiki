@@ -4,12 +4,12 @@ We describe the workflow step by. For more information about the specific versio
 
 ## Trimming reads and removing adapters
 
-We use [Trim-Galore](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) to trim reads and remove adapters, which combines [Cutadapt](https://cutadapt.readthedocs.io/en/stable/) and [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/).
+We use [Trim-Galore](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) to trim reads and remove adapters, which combines [Cutadapt](https://cutadapt.readthedocs.io/en/stable/) and [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastresults/qc/).
 
 You will find the following files: 
 - The trimmed reads: `results/trimmed/*_R{1, 2}.fq.gz`
 - The individual FastQC reports: `results/trimmed/*_R{1, 2}__trimming_report.txt`
-- The multiqc report (you probably want to check this file, as it agglomerates the individual ones): `qc/trim_galore_multiqc.html` with all data in `qc/trim_galore_multiqc_data/`.
+- The multiqc report (you probably want to check this file, as it agglomerates the individual ones): `results/qc/trim_galore_multiqc.html` with all data in `results/qc/trim_galore_multiqc_data/`.
 
 ### Filtering rRNA reads
 
@@ -18,7 +18,7 @@ We use [SortMeRNA](https://bioinfo.lifl.fr/RNA/sortmerna/) to filter out rRNA re
 You will find the following files:
 - The rRNA reads: `results/rrna/*_{fwd, rev}.fq.gz`
 - The paired SortMeRNA log files: `results/rrna/*.log`.
-- The multiqc report: `qc/sortmerna_SSU_multiqc.html` with all data in `qc/sortmerna_SSU_multiqc.html_data/`. You should check this file, as it agglomerates the individual ones.
+- The multiqc report: `results/qc/sortmerna_SSU_multiqc.html` with all data in `results/qc/sortmerna_SSU_multiqc.html_data/`. You should check this file, as it agglomerates the individual ones.
 - The unaligned reads (we'll use them later): `results/sortmerna/not_SSU/*_{fwd, rev}.fq.gz`
 
 ## Reconstructing ribosomal genes
@@ -35,7 +35,7 @@ We use [Quast](http://quast.sourceforge.net/) to evaluate the reconstruction.
 
 You will find the following files:
 - The Quast report in different formats: `results/quast/report.txt`, `results/quast/report.pdf`, `results/quast/report.html`
-- The multiqc report: `qc/MetaRib_quast_multiqc.html` with all data in `qc/MetaRib_quast_multiqc.html_data/`. I don't love this report, as I prefer `results/quast/report.pdf,` but I included it for consistency. 
+- The multiqc report: `results/qc/MetaRib_quast_multiqc.html` with all data in `results/qc/MetaRib_quast_multiqc.html_data/`. I don't love this report, as I prefer `results/quast/report.pdf,` but I included it for consistency. 
 
 ## Estimating the abundance of the reconstructed ribosomal genes
 
@@ -63,7 +63,7 @@ You will find the following files:
 - The LSU reads: `results/sortmerna/LSU/*_{fwd, rev}.fq.gz`
 - The paired SortMeRNA log files: `results/sortmerna/LSU/*.log`
 - The not SSU and not LSU reads (the ones we are interested in): `results/sortmerna/not_LSU/*_{fwd, rev}.fq.gz`
-- The multiqc report: `qc/sortmerna_LSU_multiqc.html` with all data in `qc/sortmerna_LSU_multiqc.html_data/`. You should check this file, as it agglomerates the individual ones.
+- The multiqc report: `results/qc/sortmerna_LSU_multiqc.html` with all data in `results/qc/sortmerna_LSU_multiqc.html_data/`. You should check this file, as it agglomerates the individual ones.
 
 ### Trinity assembly
 
