@@ -7,8 +7,8 @@ We describe the workflow step by. For more information about the specific versio
 We use [Trim-Galore](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) to trim reads and remove adapters, which combines [Cutadapt](https://cutadapt.readthedocs.io/en/stable/) and [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastresults/qc/).
 
 You will find the following files: 
-- The trimmed reads: `results/trimmed/*_R{1, 2}.fq.gz`
-- The individual FastQC reports: `results/trimmed/*_R{1, 2}__trimming_report.txt`
+- The trimmed reads: `results/trim_galore/*_R{1, 2}.fq.gz`
+- The individual FastQC reports: `results/trim_galore/*_R{1, 2}__trimming_report.txt`
 - The multiqc report (you probably want to check this file, as it agglomerates the individual ones): `results/qc/trim_galore_multiqc.html` with all data in `results/qc/trim_galore_multiqc_data/`.
 
 ### Filtering rRNA reads
@@ -16,8 +16,8 @@ You will find the following files:
 We use [SortMeRNA](https://bioinfo.lifl.fr/RNA/sortmerna/) to filter out rRNA reads with the [SILVA SSURef_NR99](https://www.arb-silva.de/) database.
 
 You will find the following files:
-- The rRNA reads: `results/rrna/*_{fwd, rev}.fq.gz`
-- The paired SortMeRNA log files: `results/rrna/*.log`.
+- The rRNA reads: `results/rRNA/*_{fwd, rev}.fq.gz`
+- The paired SortMeRNA log files: `results/rRNA/*.log`.
 - The multiqc report: `results/qc/sortmerna_SSU_multiqc.html` with all data in `results/qc/sortmerna_SSU_multiqc.html_data/`. You should check this file, as it agglomerates the individual ones.
 - The unaligned reads (we'll use them later): `results/sortmerna/not_SSU/*_{fwd, rev}.fq.gz`
 
@@ -42,18 +42,18 @@ You will find the following files:
 We use [BWA](http://bio-bwa.sourceforge.net/) and [Samtools](http://www.htslib.org/) to map the reads to the reconstructed ribosomal genes as a proxy for estimating their abundance. Check this [script](workflow/scripts/process_mapped_reads_contigs.py) for more details in the post-processing of the mapping.
 
 You will find the following files:
-- The BAM file with the mapping: `results/rrna/bwa/*_sorted.bam`
-- The stats of the mapping: `results/rrna/bwa/*_sorted.bam.idxstats`
-- The abundance table: `results/rrna/mapped_reads_to_contigs.tsv`
+- The BAM file with the mapping: `results/rRNA/bwa/*_sorted.bam`
+- The stats of the mapping: `results/rRNA/bwa/*_sorted.bam.idxstats`
+- The abundance table: `results/rRNA/mapped_reads_to_contigs.tsv`
 
 ## Taxonomic annotation of the reconstructed ribosomal genes
 
 We annotate the reconstructed ribosomal genes using [crest4](https://github.com/xapple/crest4). This tool uses the Lowest Common Ancestor (LCA) algorithm to assign taxonomy after blasting the contigs to a custom database. The database comprises a manually curated SILVA NR SSU Ref v.138 version for Bacteria, Archaea, Metazoa, and Fungi and the PR2 v4.13 for protists. 
 
 You will find the following files:
-- The blast output: `results/crest4_results/search.hits`.
-- The annotated abundance table: `results/crest4_results/mapped_reads_to_contigs.tsv`.
-- An physeq object you can open in Rstudio to start analyzing you data (check readRds documentation): `results/crest4_results/physeq.Rds`. You will probably need to add you own metadata (check the merge_phyloseq documentation). 
+- The blast output: `results/crest4/search.hits`.
+- The annotated abundance table: `results/crest4/mapped_reads_to_contigs.tsv`.
+- An physeq object you can open in Rstudio to start analyzing you data (check readRds documentation): `results/crest4/physeq.Rds`. You will probably need to add you own metadata (check the merge_phyloseq documentation). 
 
 ## Filtering mRNA reads
 
