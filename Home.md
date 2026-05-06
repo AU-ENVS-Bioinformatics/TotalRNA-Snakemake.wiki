@@ -26,8 +26,9 @@ You will find the following files:
 We use [MetaRib](https://github.com/yxxue/MetaRib), a specific tool for reconstructing full-length ribosomal genes from meta-transcriptomics data. MetaRib is based on [EMIRGE](https://github.com/csmiller/EMIRGE). 
 
 You will find the following files:
-- The reconstructed ribosomal genes after processing: `results/all.dedup.filtered.fasta`.
-- All the intermediate files and other outputs we don't need: `results/MetaRib/MetaRib`.
+- The reconstructed ribosomal genes after processing: `results/metarib/final_contigs.fasta`.
+- Decompressed raw data: `results/metarib/data`.
+- All the intermediate files and other outputs we don't need: `results/metarib`.
 
 ### Evaluating the reconstruction
 
