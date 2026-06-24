@@ -91,6 +91,40 @@ Output files:
 - The Trinity assembly (after filtering low-abundance contigs & non-coding RNA): `results/{rRNA, mRNA}/*_filtered.fasta`
 - The abundance, contig length and read length data exported tables: `results/{rRNA,mRNA}/tsv/mapped_reads_exported.tsv`, `results/{rRNA,mRNA}/tsv/contig_length_exported.tsv`, `results/{rRNA,mRNA}/tsv/read_length_exported.tsv`.
 
+### 7.1 Normalization methods
+#### 7.1.1 RPM — Reads per Million mapped reads
+Normalizes by the total number of mapped reads in the sample (per Million).
+
+$$\text{RPM}_{i,j} = \frac{R_{i,j}}{ M_j}\times 10^6$$
+
+where $R_{i,j}$ is the number of reads of sample *i* mapped to contig *j*, 
+
+$$M_j=\sum\limits_{k=1}^n R_{i,k}$$ 
+
+is the total number of mapped reads in the sample, and $n$ is the number of contigs.
+
+#### 7.1.2 RPKM — Reads Per Kilobase per Million mapped reads
+Normalizes by the contig length (in Kilobase), then by the total number of mapped reads in the sample (per Million).
+
+$$\text{RPKM}_{i,j} = \frac{R_{i,j}}{ M_j} \frac{1}{L_i}\times 10^9$$
+
+where  $L_i$ is the length of contig *i* (in base pairs). 
+
+#### 7.1.3 RPKM* — Reads Per Kilobase per Million mapped reads (modified)
+Normalizes RPKM multiplying by the average mapped read length 
+
+$$\text{RPKM}^*_{i,j} = \frac{R_{i,j}}{ M_j} \frac{B_i}{L_i}\times 10^6$$
+
+where  $B_i$ is the average length (in base pairs) of mapped reads for contig *i*. This normalization effectively describes the number of bases per million mapped bases.
+
+
+#### 7.1.4 TPM — Transcripts Per Million
+Normalizes first by the contig length, then by the sum of normalized reads in the sample (per Million).
+
+$$
+\text{TPM}_{i,j} = \frac{ \frac{R_{i,j}}{L_i} }{ \sum\limits_{k=1}^n \frac{R_{k,j}}{L_k} } \times 10^6
+$$
+
 
 ## 8. Annotation of the reconstructed genes
 
