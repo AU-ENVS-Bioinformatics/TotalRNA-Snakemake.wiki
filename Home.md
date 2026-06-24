@@ -115,7 +115,7 @@ Normalizes RPKM multiplying by the average mapped read length
 
 $$\text{RPKM}^*_{i,j} = \frac{R_{i,j}}{ M_i} \frac{B_{i,j}}{L_j}\times 10^6$$
 
-where  $B_{i,j}$ is the average length (in base pairs) of mapped reads for contig *i*. This normalization effectively describes the number of bases per million mapped bases.
+where  $B_{i,j}$ is the average length (in base pairs) of mapped reads for contig *j*. This normalization effectively describes the number of bases per million mapped bases.
 
 
 #### 7.1.4 TPM — Transcripts Per Million
