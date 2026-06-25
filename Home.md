@@ -7,7 +7,7 @@ We describe the workflow step by. For more information about the specific versio
 
 ## 1. Trimming reads and removing adapters
 
-We use [Trim-Galore](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) to trim reads and remove adapters, which combines [Cutadapt](https://cutadapt.readthedocs.io/en/stable/) and [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastresults/qc/).
+To trim reads and remove adapters, we use [Trim-Galore](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/), which combines [Cutadapt](https://cutadapt.readthedocs.io/en/stable/) and [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastresults/qc/).
 
 Output files:
 - The trimmed reads: `results/trim_galore/*_{fwd, rev}.fq.gz`
@@ -16,7 +16,7 @@ Output files:
 
 ### 2.1 Filtering rRNA reads
 
-We use [SortMeRNA](https://bioinfo.lifl.fr/RNA/sortmerna/) to filter out rRNA reads with the [SILVA SSURef_NR99](https://www.arb-silva.de/) database.
+We use [SortMeRNA](https://bioinfo.lifl.fr/RNA/sortmerna/) to filter out rRNA reads with the [SILVA SSURef_NR99](https://www.arb-silva.de/) database. After filtering out the rRNA reads, we use the unaligned reads to filter out the mRNA reads.
 
 Output files:
 - The rRNA reads: `results/sortmerna/SSU/*_{fwd, rev}.fq.gz`.
@@ -25,7 +25,7 @@ Output files:
 
 ### 2.2 Filtering mRNA reads
 
-We use [SortMeRNA](https://bioinfo.lifl.fr/RNA/sortmerna/) to filter out mRNA reads with the [SILVA LSURef_NR99](https://www.arb-silva.de/) database. After filtering out the rRNA reads, we use the unaligned reads to filter out the mRNA reads. 
+We use [SortMeRNA](https://bioinfo.lifl.fr/RNA/sortmerna/) to filter out mRNA reads with the [SILVA LSURef_NR99](https://www.arb-silva.de/) database.
 
 Output files:
 - The LSU reads: `results/sortmerna/LSU/*_{fwd, rev}.fq.gz`.
@@ -53,8 +53,6 @@ We use [Quast](http://quast.sourceforge.net/) to evaluate the reconstruction.
 
 Output files:
 - The Quast report in different formats: `results/quast/report.txt`, `results/quast/report.pdf`, `results/quast/report.html`
-- The multiqc report: `results/qc/MetaRib_quast_multiqc.html`. 
-
 
 ### 4.2 Reconstructing mRNA genes
 
@@ -89,7 +87,7 @@ We filter out low-abundance contigs to reduce lowly-expressed mapped reads or ge
 
 Output files:
 - The Trinity assembly (after filtering low-abundance contigs & non-coding RNA): `results/{rRNA, mRNA}/*_filtered.fasta`
-- The abundance, contig length and read length data exported tables: `results/{rRNA,mRNA}/tsv/mapped_reads_exported.tsv`, `results/{rRNA,mRNA}/tsv/contig_length_exported.tsv`, `results/{rRNA,mRNA}/tsv/read_length_exported.tsv`.
+- The exported filtered abundance table: `results/{rRNA,mRNA}/tsv/mapped_reads_{method}_{threshold}.tsv`.
 
 ### 7.1 Normalization methods
 #### 7.1.1 RPM — Reads per Million mapped reads
@@ -99,7 +97,7 @@ $$\text{RPM}_{i,j} = \frac{R_{i,j}}{ M_j}\times 10^6$$
 
 where $R_{i,j}$ is the number of reads of sample *i* mapped to contig *j*, 
 
-$$M_i=\sum\limits_{k=1}^n R_{i,k}$$ 
+$$M_i=\sum\limits_{k=1}^n R_{i,k}$$
 
 is the total number of mapped reads and $n$ is the number of contigs in the sample $i$.
 
@@ -124,6 +122,13 @@ Normalizes first by the contig length, then by the sum of normalized reads in th
 $$
 \text{TPM}_{i,j} = \frac{ \frac{R_{i,j}}{L_j} }{ \sum\limits_{k=1}^n \frac{R_{i,k}}{L_k} } \times 10^6
 $$
+
+### 7.2 Filtered mapped reads
+
+From the raw data stored in the database, we run a query to filter out the contigs that satisfy the specified threshold and normalization method. We combine the information of the abundance table together with the contig length and average read length stored in the database. The filtered reads are only virtually stored and does not take up memory.
+
+![alt text](database_view.jpg "Database view")
+
 
 
 ## 8. Annotation of the reconstructed genes
