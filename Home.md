@@ -2,7 +2,7 @@
 
 We describe the workflow step by. For more information about the specific version we use, please refer to the `workflow/envs` directory, which contains one YAML file per program that we use to create a conda environment per step. The pipeline should work on any POSIX-compliant system, but we have only tested it on Ubuntu 18.05.6 LTS. If you want more detailed information about every rule, the flags we use, and how to extend the pipeline, please refer to the Developer documentation. 
 
-![alt text](rules.png "Rules")
+![alt text](rules.jpg "Rules")
 
 
 ## 1. Trimming reads and removing adapters
